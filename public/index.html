@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Kritik & Saran - BRIDA Surabaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f5f3ee;
+      --surface:  #ffffff;
+      --border:   #ddd9d0;
+      --accent:   #b5862a;
+      --accent2:  #c97a4a;
+      --text:     #1a1814;
+      --muted:    #8a8478;
+      --success:  #3a9a5c;
+      --error:    #c94040;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(181,134,42,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 90%, rgba(201,122,74,.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.8rem;
+      animation: fadeUp .6s ease both;
+    }
+
+    .logo {
+      height: clamp(70px, 15vw, 130px);
+      width: auto;
+      margin-bottom: 1.4rem;
+      filter: invert(1) hue-rotate(180deg) saturate(2.5) brightness(0.85);
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .header p {
+      margin-top: .8rem;
+      font-size: .92rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.4rem 2.2rem;
+      animation: fadeUp .6s .1s ease both;
+      box-shadow: 0 8px 40px rgba(0,0,0,.10);
+    }
+
+    .field { margin-bottom: 1.4rem; }
+
+    /* Section label for grouped fields */
+    .field-section {
+      font-size: .7rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: .8rem;
+      margin-top: 1.8rem;
+      padding-bottom: .4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label {
+      display: block;
+      font-size: .78rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .5rem;
+      transition: color .2s;
+    }
+
+    .field:focus-within label { color: var(--accent); }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .82rem 1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-appearance: none;
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .6; }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232,201,122,.12);
+    }
+
+    input.invalid, textarea.invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(224,107,107,.12);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .hint { font-size: .75rem; color: var(--muted); margin-top: .35rem; }
+    .hint.error-hint { color: var(--error); }
+
+    .btn {
+      width: 100%;
+      padding: .9rem;
+      margin-top: .6rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover { opacity: .92; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+
+    .btn.loading .btn-text { display: none; }
+    .btn.loading .spinner { display: block; }
+
+    .toast {
+      display: none;
+      margin-top: 1.2rem;
+      padding: .9rem 1.1rem;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 400;
+      text-align: center;
+      animation: fadeUp .3s ease;
+    }
+
+    .toast.success {
+      display: block;
+      background: rgba(92,184,122,.12);
+      border: 1px solid rgba(92,184,122,.3);
+      color: var(--success);
+    }
+
+    .toast.error {
+      display: block;
+      background: rgba(224,107,107,.12);
+      border: 1px solid rgba(224,107,107,.3);
+      color: var(--error);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .divider span { flex: 1; height: 1px; background: var(--border); }
+    .divider .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.8rem 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <div class="header">
+      <img src="/logo-brida.png" alt="BRIDA Kota Surabaya" class="logo" />
+      <h1>Bagikan Saran<br/>Anda</h1>
+      <p>Kami sangat senang mendengar masukan Anda. Isi formulir di bawah ini<br/>dan kami akan mempertimbangkan masukan Anda.</p>
+    </div>
+
+    <div class="card">
+      <div class="divider"><span></span><div class="dot"></div><span></span></div>
+
+      <form id="suggestionForm" novalidate>
+
+        <div class="field">
+          <label for="name">Nama Lengkap</label>
+          <input type="text" id="name" name="name" placeholder="e.g. Budi Santoso" autocomplete="name" />
+          <p class="hint error-hint" id="name-err" hidden>Silahkan masukkan nama lengkap anda.</p>
+        </div>
+
+        <div class="field">
+          <label for="institution">Instansi</label>
+          <input type="text" id="institution" name="institution" placeholder="e.g. Universitas Indonesia, BRIDA Surabaya" />
+          <p class="hint error-hint" id="institution-err" hidden>Silahkan masukkan instansi.</p>
+        </div>
+
+        <div class="field">
+          <label for="whatsapp">Nomor Whatsapp</label>
+          <input type="tel" id="whatsapp" name="whatsapp" placeholder="e.g. 08123456789" autocomplete="tel" />
+          <p class="hint" id="whatsapp-hint">Gunakan hanya nomor.</p>
+          <p class="hint error-hint" id="whatsapp-err" hidden>Masukkan nomor Whatsapp yang valid (8-15 digit).</p>
+        </div>
+
+        <p class="field-section">Kritik & Saran</p>
+
+        <div class="field">
+          <label for="program_2027">Program Kerja 2027</label>
+          <textarea id="program_2027" name="program_2027" placeholder="Masukkan saran untuk Program Kerja 2027..."></textarea>
+          <p class="hint error-hint" id="program_2027-err" hidden>Silahkan masukkan saran untuk Program Kerja 2027.</p>
+        </div>
+
+        <div class="field">
+          <label for="service">Pelayanan</label>
+          <textarea id="service" name="service" placeholder="Masukkan saran untuk Pelayanan..."></textarea>
+          <p class="hint error-hint" id="service-err" hidden>Silahkan masukkan saran untuk Pelayanan.</p>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">
+          <span class="btn-text">Submit Kritik & Saran</span>
+          <div class="spinner"></div>
+        </button>
+
+      </form>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const form = document.getElementById('suggestionForm');
+    const btn  = document.getElementById('submitBtn');
+    const toast = document.getElementById('toast');
+
+    function showErr(id, show) {
+      const el = document.getElementById(id);
+      if (el) el.hidden = !show;
+    }
+
+    function setInvalid(inputId, invalid) {
+      const el = document.getElementById(inputId);
+      if (invalid) el.classList.add('invalid');
+      else el.classList.remove('invalid');
+    }
+
+    function validate() {
+      let ok = true;
+      const name    = document.getElementById('name').value.trim();
+      const inst    = document.getElementById('institution').value.trim();
+      const wa      = document.getElementById('whatsapp').value.replace(/[\s\-\+]/g, '');
+      const prog    = document.getElementById('program_2027').value.trim();
+      const service = document.getElementById('service').value.trim();
+
+      if (!name)               { showErr('name-err', true);         setInvalid('name', true);         ok = false; }
+      else                     { showErr('name-err', false);        setInvalid('name', false); }
+
+      if (!inst)               { showErr('institution-err', true);  setInvalid('institution', true);  ok = false; }
+      else                     { showErr('institution-err', false); setInvalid('institution', false); }
+
+      if (!/^\d{8,15}$/.test(wa)) { showErr('whatsapp-err', true);  setInvalid('whatsapp', true);  ok = false; }
+      else                        { showErr('whatsapp-err', false); setInvalid('whatsapp', false); }
+
+      if (!prog)               { showErr('program_2027-err', true);  setInvalid('program_2027', true);  ok = false; }
+      else                     { showErr('program_2027-err', false); setInvalid('program_2027', false); }
+
+      if (!service)            { showErr('service-err', true);  setInvalid('service', true);  ok = false; }
+      else                     { showErr('service-err', false); setInvalid('service', false); }
+
+      return ok;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      toast.className = 'toast';
+
+      if (!validate()) return;
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const payload = {
+        name:         document.getElementById('name').value.trim(),
+        institution:  document.getElementById('institution').value.trim(),
+        whatsapp:     document.getElementById('whatsapp').value.trim(),
+        program_2027: document.getElementById('program_2027').value.trim(),
+        service:      document.getElementById('service').value.trim(),
+      };
+
+      try {
+        const res  = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          toast.textContent = '✓ ' + data.message;
+          toast.className = 'toast success';
+          form.reset();
+        } else {
+          toast.textContent = '✕ ' + data.message;
+          toast.className = 'toast error';
+        }
+      } catch (err) {
+        toast.textContent = '✕ Terjadi kesalahan jaringan. Silahkan coba lagi.';
+        toast.className = 'toast error';
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
